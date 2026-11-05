@@ -72,7 +72,7 @@ export function DatePanel({ value, onChange }: DatePanelProps) {
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full text-[13px] transition ${
                   isSelected
-                    ? 'bg-accent font-semibold text-white'
+                    ? 'bg-accent font-semibold text-on-accent'
                     : isToday
                       ? 'font-semibold text-accent'
                       : inMonth

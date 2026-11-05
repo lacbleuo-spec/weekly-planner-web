@@ -62,7 +62,7 @@ export function AddWidgetMenu() {
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={dict.widgetMenu.open}
-        className="relative z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-float transition hover:bg-accent-strong active:scale-95"
+        className="relative z-20 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-float transition hover:bg-accent-strong active:scale-95"
       >
         <Plus size={26} className={`transition-transform ${open ? 'rotate-45' : ''}`} />
       </button>

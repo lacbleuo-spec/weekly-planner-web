@@ -31,7 +31,7 @@ export function AddRow({ placeholder, onSubmit }: AddRowProps) {
       />
       <button
         onClick={submit}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-white"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent transition hover:bg-accent hover:text-on-accent"
         aria-label={placeholder}
       >
         <Plus size={14} strokeWidth={2.5} />

@@ -144,7 +144,7 @@ function Switch({
       className={`relative h-6 w-10 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-line'}`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
+        className={`absolute top-0.5 h-5 w-5 rounded-full bg-on-accent shadow transition-all ${
           checked ? 'left-[18px]' : 'left-0.5'
         }`}
       />
@@ -445,7 +445,7 @@ export function WeeklyTimelineWidget() {
             </button>
             <button
               onClick={save}
-              className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-accent-strong"
+              className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-on-accent transition hover:bg-accent-strong"
             >
               {t.save}
             </button>

@@ -27,12 +27,12 @@ export function hasRoutineOverlap(blocks: DayBlock[], day: number, startHour: nu
   return blocks.some((b) => b.dayOfWeek === day && rangesOverlap(startHour, endHour, b.startHour, b.endHour));
 }
 
-// ---- 색: 브랜드 파란색 한 가지를 진한 색에서 연한 색으로 ----
+// ---- 색: 브랜드 파란색(#41558E) 한 가지를 진한 색에서 연한 색으로 ----
 // 한 요일의 루틴을 0시부터 시계 방향(시작 시각 순서)으로 놓고, 첫 번째를 가장 진하게, 마지막을 가장 연하게 칠한다.
 // 색은 저장하지 않고 그릴 때 계산한다. 그래서 루틴을 넣고 지워도 항상 순서대로 이어진다.
-export const ROUTINE_COLOR_DARK = '#1B4DB1';
-export const ROUTINE_COLOR_BRAND = '#3182F6';
-export const ROUTINE_COLOR_LIGHT = '#A9C7FA';
+export const ROUTINE_COLOR_DARK = '#2A375C';
+export const ROUTINE_COLOR_BRAND = '#41558E';
+export const ROUTINE_COLOR_LIGHT = '#B3BBD2';
 
 function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);

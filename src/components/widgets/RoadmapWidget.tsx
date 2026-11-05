@@ -144,7 +144,7 @@ export function RoadmapWidget({ widgetId, topGoalId }: RoadmapWidgetProps) {
             onClick={() => setWidgetConfig(widgetId, { topGoalId: g.id })}
             className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
               g.id === selectedGoalId
-                ? 'bg-accent text-white'
+                ? 'bg-accent text-on-accent'
                 : 'bg-canvas text-subink hover:bg-line'
             }`}
           >

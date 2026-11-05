@@ -61,7 +61,7 @@ export function PromptDialog({
           </button>
           <button
             onClick={onConfirm}
-            className="rounded-control bg-accent px-4 py-2.5 text-[15px] font-semibold text-white transition hover:bg-accent-strong"
+            className="rounded-control bg-accent px-4 py-2.5 text-[15px] font-semibold text-on-accent transition hover:bg-accent-strong"
           >
             {confirmLabel}
           </button>

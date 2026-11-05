@@ -42,8 +42,8 @@ export function ConfirmDialog({
           </button>
           <button
             onClick={onConfirm}
-            className={`rounded-control px-4 py-2.5 text-[15px] font-semibold text-white transition ${
-              destructive ? 'bg-danger hover:opacity-90' : 'bg-accent hover:bg-accent-strong'
+            className={`rounded-control px-4 py-2.5 text-[15px] font-semibold transition ${
+              destructive ? 'bg-danger text-white hover:opacity-90' : 'bg-accent text-on-accent hover:bg-accent-strong'
             }`}
           >
             {confirmLabel}

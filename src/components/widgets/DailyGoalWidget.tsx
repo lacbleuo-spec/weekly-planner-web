@@ -81,7 +81,7 @@ export function DailyGoalWidget() {
               >
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                    g.done ? 'border-accent bg-accent text-white' : 'border-line text-transparent'
+                    g.done ? 'border-accent bg-accent text-on-accent' : 'border-line text-transparent'
                   }`}
                 >
                   <Check size={11} strokeWidth={3} />

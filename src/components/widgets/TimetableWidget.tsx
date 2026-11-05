@@ -176,7 +176,7 @@ export function TimetableWidget() {
                   overlapDays.includes(i)
                     ? 'bg-danger/10 text-danger ring-1 ring-inset ring-danger'
                     : selectedDays.has(i)
-                      ? 'bg-accent text-white'
+                      ? 'bg-accent text-on-accent'
                       : 'bg-canvas text-subink hover:bg-line'
                 }`}
               >
@@ -217,7 +217,7 @@ export function TimetableWidget() {
           </button>
           <button
             onClick={save}
-            className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-accent-strong"
+            className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-on-accent transition hover:bg-accent-strong"
           >
             {t.save}
           </button>
@@ -236,7 +236,7 @@ export function TimetableWidget() {
             key={i}
             onClick={() => setViewDay(i)}
             className={`mx-0.5 h-7 flex-1 rounded-control text-[11px] font-medium transition ${
-              viewDay === i ? 'bg-accent text-white' : 'bg-canvas text-subink hover:bg-line'
+              viewDay === i ? 'bg-accent text-on-accent' : 'bg-canvas text-subink hover:bg-line'
             }`}
           >
             {d}
