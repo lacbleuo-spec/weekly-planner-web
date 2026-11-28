@@ -15,13 +15,15 @@ import type {
   WidgetType,
 } from '../types/planning';
 
-const DEFAULT_SIZE: Record<WidgetType, { width: number; height: number }> = {
-  lifeLine: { width: 300, height: 320 },
-  topGoal: { width: 300, height: 320 },
-  roadmap: { width: 320, height: 360 },
-  dailyGoal: { width: 300, height: 340 },
+type TopGoalFields = Pick<TopGoal, 'title' | 'belief' | 'thought'>;
+
+export const DEFAULT_SIZE: Record<WidgetType, { width: number; height: number }> = {
+  lifeLine: { width: 340, height: 320 },
+  topGoal: { width: 340, height: 430 },
+  roadmap: { width: 340, height: 360 },
+  dailyGoal: { width: 340, height: 340 },
   timetable: { width: 340, height: 540 },
-  weeklyTimeline: { width: 320, height: 540 },
+  weeklyTimeline: { width: 340, height: 540 },
 };
 
 let placementCounter = 0;
@@ -114,8 +116,8 @@ interface PlanningState {
   moveLifeLine: (id: string, direction: MoveDirection) => void;
   deleteLifeLine: (id: string) => void;
 
-  addTopGoal: (title: string) => void;
-  updateTopGoal: (id: string, title: string) => void;
+  addTopGoal: (fields: TopGoalFields) => void;
+  updateTopGoal: (id: string, fields: TopGoalFields) => void;
   moveTopGoal: (id: string, direction: MoveDirection) => void;
   deleteTopGoal: (id: string) => void;
 
@@ -181,12 +183,12 @@ export const usePlanningStore = create<PlanningState>()((rawSet, get) => {
     moveLifeLine: (id, direction) => set((s) => ({ lifeLines: moveById(s.lifeLines, id, direction) })),
     deleteLifeLine: (id) => set((s) => ({ lifeLines: s.lifeLines.filter((l) => l.id !== id) })),
 
-    addTopGoal: (title) =>
+    addTopGoal: (fields) =>
       set((s) => ({
-        topGoals: [...s.topGoals, { id: createId(), title, createdAt: Date.now() }],
+        topGoals: [...s.topGoals, { id: createId(), ...fields, createdAt: Date.now() }],
       })),
-    updateTopGoal: (id, title) =>
-      set((s) => ({ topGoals: s.topGoals.map((g) => (g.id === id ? { ...g, title } : g)) })),
+    updateTopGoal: (id, fields) =>
+      set((s) => ({ topGoals: s.topGoals.map((g) => (g.id === id ? { ...g, ...fields } : g)) })),
     moveTopGoal: (id, direction) => set((s) => ({ topGoals: moveById(s.topGoals, id, direction) })),
     deleteTopGoal: (id) =>
       set((s) => ({

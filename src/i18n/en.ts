@@ -60,7 +60,15 @@ const en: Dictionary = {
     topGoal: {
       title: 'Goals to achieve',
       empty: 'No goals yet.',
-      addPlaceholder: 'Add a goal',
+      addGoal: 'Add a goal',
+      save: 'Save',
+      beliefLabel: 'Common belief',
+      thoughtLabel: 'My thinking',
+      goalLabel: 'Goal',
+      beliefPlaceholder: 'What people take for granted',
+      thoughtPlaceholder: 'How I see it differently',
+      goalPlaceholder: 'So, what I want to achieve',
+      noGoal: 'No goal yet',
     },
     roadmap: {
       title: 'Mind map',
@@ -182,19 +190,19 @@ const en: Dictionary = {
       example: 'Live healthy in body and mind.',
     },
     topGoal: {
-      title: 'Write what you want to achieve in a short phrase.',
-      body: "Don't think about how yet. Just write what you want to achieve.",
-      example: 'Finish a half marathon',
+      title: 'First, find your special reason to do this anyway.',
+      body: 'In the age of AI, people will start by losing their sense of competence, and a lost sense of contribution will spread.\nThat is why a goal needs a special reason to do it anyway.\nThat reason comes from what is uniquely yours, and uniqueness starts with understanding common beliefs and thinking for yourself.',
+      example: 'Common belief → In the age of AI translation, studying French is a waste of time.\nMy thinking → Words passed through an interpreter and words you say yourself carry a different weight.\nGoal → DELF B1',
     },
     roadmap: {
       title: 'Freely write down ways that could help you reach your goal.',
       body: '',
-      example: 'Finish a half marathon → Get help from a running app',
+      example: 'DELF B1 → Use the Grammar 130, Word 10000, and Sentence 10000 apps',
     },
     dailyGoal: {
       title: 'Plan only what you can do today.',
       body: 'Small wins matter more than you think.',
-      example: 'Follow the running app guide',
+      example: 'Grammar 130, Word 10000, and Sentence 10000 apps',
     },
     timetable: {
       title: 'Write the routines that repeat every day, like sleep, commuting, meals, and chores.',

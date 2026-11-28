@@ -24,7 +24,7 @@ export function RoadmapWidget({ widgetId, topGoalId }: RoadmapWidgetProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
 
-  const selectedGoalId = topGoalId ?? topGoals[0]?.id ?? null;
+  const selectedGoalId = (topGoals.find((g) => g.id === topGoalId) ?? topGoals[0])?.id ?? null;
 
   const nodes = useMemo(
     () => roadmapNodes.filter((n) => n.topGoalId === selectedGoalId),
@@ -148,7 +148,7 @@ export function RoadmapWidget({ widgetId, topGoalId }: RoadmapWidgetProps) {
                 : 'bg-canvas text-subink hover:bg-line'
             }`}
           >
-            {g.title}
+            {g.title || dict.widgets.topGoal.noGoal}
           </button>
         ))}
       </div>

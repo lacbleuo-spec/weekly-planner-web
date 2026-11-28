@@ -20,7 +20,10 @@ export interface LifeLineItem {
 
 export interface TopGoal {
   id: string;
-  title: string;
+  title: string; // 목표
+  // 목표에 이르게 된 이유. 셋 다 필수는 아니고, 예전 파일에는 없다.
+  belief?: string; // 사회적 통념
+  thought?: string; // 나의 사유
   createdAt: number;
   updatedAt?: number; // 파일 병합용: 마지막으로 바꾼 시각
 }

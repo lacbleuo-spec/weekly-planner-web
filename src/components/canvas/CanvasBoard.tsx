@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useDict, withWidgetNames } from '../../i18n';
-import { usePlanningStore } from '../../store/usePlanningStore';
+import { DEFAULT_SIZE, usePlanningStore } from '../../store/usePlanningStore';
+import type { CanvasWidget } from '../../types/planning';
 import { useCanvasFocusStore } from '../../store/useCanvasFocusStore';
 import { WIDGET_ICONS } from '../widgets/meta';
 import { WidgetContent } from './WidgetContent';
@@ -22,6 +23,15 @@ interface View {
 
 // 처음 열었을 때 소개 카드가 상단바 아래와 화면 왼쪽에서 같은 간격(33)으로 붙는다.
 const INITIAL_VIEW: View = { x: 33, y: 33, scale: 1 };
+
+// 위젯 너비는 모두 루틴(340)에 맞췄고, 목표 위젯은 높이도 키웠다. 예전 크기로 저장된 위젯도 새 크기로 보여준다.
+function shownSize(widget: CanvasWidget) {
+  const base = DEFAULT_SIZE[widget.type];
+  return {
+    width: Math.max(widget.width, base.width),
+    height: widget.type === 'topGoal' ? Math.max(widget.height, base.height) : widget.height,
+  };
+}
 
 export function CanvasBoard() {
   const dict = useDict();
@@ -74,8 +84,8 @@ export function CanvasBoard() {
     if (widget && rect) {
       const { width, height } = rect.getBoundingClientRect();
       const scale = viewRef.current.scale;
-      const worldCenterX = widget.x + widget.width / 2;
-      const worldCenterY = widget.y + widget.height / 2;
+      const worldCenterX = widget.x + shownSize(widget).width / 2;
+      const worldCenterY = widget.y + shownSize(widget).height / 2;
       setSmoothPan(true);
       setView({ x: width / 2 - worldCenterX * scale, y: height / 2 - worldCenterY * scale, scale });
       window.setTimeout(() => setSmoothPan(false), 300);
@@ -213,8 +223,7 @@ export function CanvasBoard() {
               title={dict.widgets[widget.type].title}
               x={widget.x}
               y={widget.y}
-              width={widget.width}
-              height={widget.height}
+              {...shownSize(widget)}
               zIndex={widget.zIndex}
               scale={view.scale}
               deleteLabel={dict.common.delete}

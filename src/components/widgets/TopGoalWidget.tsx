@@ -1,58 +1,128 @@
-import { ChevronDown, ChevronUp, Pencil, X } from 'lucide-react';
-import { useState, type KeyboardEvent } from 'react';
+import { ChevronDown, ChevronUp, Pencil, Plus, X } from 'lucide-react';
+import { Fragment, useState, type KeyboardEvent } from 'react';
 
 import { useDict } from '../../i18n';
 import { usePlanningStore } from '../../store/usePlanningStore';
-import { AddRow } from '../ui/AddRow';
+import type { TopGoal } from '../../types/planning';
 
 export function TopGoalWidget() {
   const dict = useDict();
+  const t = dict.widgets.topGoal;
   const topGoals = usePlanningStore((s) => s.topGoals);
   const addTopGoal = usePlanningStore((s) => s.addTopGoal);
   const updateTopGoal = usePlanningStore((s) => s.updateTopGoal);
   const moveTopGoal = usePlanningStore((s) => s.moveTopGoal);
   const deleteTopGoal = usePlanningStore((s) => s.deleteTopGoal);
+
+  const [showForm, setShowForm] = useState(false);
+  // 고치는 중인 항목의 id. 새로 추가하는 중이면 null.
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState('');
+  const [belief, setBelief] = useState('');
+  const [thought, setThought] = useState('');
+  const [title, setTitle] = useState('');
 
-  const startEdit = (id: string, title: string) => {
-    setEditingId(id);
-    setEditValue(title);
+  const openForm = (goal?: TopGoal) => {
+    setEditingId(goal?.id ?? null);
+    setBelief(goal?.belief ?? '');
+    setThought(goal?.thought ?? '');
+    setTitle(goal?.title ?? '');
+    setShowForm(true);
   };
 
-  const commitEdit = () => {
-    const trimmed = editValue.trim();
-    if (editingId && trimmed) updateTopGoal(editingId, trimmed);
-    setEditingId(null);
+  // 필수 칸은 없다. 전부 비워 둔 채로 저장해도 항목은 남는다.
+  const save = () => {
+    const fields = { title: title.trim(), belief: belief.trim(), thought: thought.trim() };
+    if (editingId) updateTopGoal(editingId, fields);
+    else addTopGoal(fields);
+    setShowForm(false);
   };
 
-  const onEditKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') commitEdit();
-    if (e.key === 'Escape') setEditingId(null);
-  };
+  if (showForm) {
+    const inputs = [
+      { label: t.beliefLabel, placeholder: t.beliefPlaceholder, value: belief, onChange: setBelief },
+      { label: t.thoughtLabel, placeholder: t.thoughtPlaceholder, value: thought, onChange: setThought },
+      { label: t.goalLabel, placeholder: t.goalPlaceholder, value: title, onChange: setTitle },
+    ];
+    const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === 'Escape') setShowForm(false);
+    };
+
+    return (
+      <div className="flex h-full flex-col">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+          {inputs.map((input, i) => (
+            <label key={input.label} className="block">
+              <span
+                className={`mb-1 block text-[11px] ${i === 2 ? 'font-semibold text-accent' : 'text-subink'}`}
+              >
+                {input.label}
+              </span>
+              <textarea
+                autoFocus={i === 0}
+                rows={2}
+                value={input.value}
+                onChange={(e) => input.onChange(e.target.value)}
+                onKeyDown={onKeyDown}
+                placeholder={input.placeholder}
+                className="block w-full resize-none rounded-control border border-line bg-canvas px-2.5 py-1.5 text-[13px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+              />
+            </label>
+          ))}
+        </div>
+        <div className="mt-2 flex gap-2">
+          <button
+            onClick={() => setShowForm(false)}
+            className="flex-1 rounded-control bg-canvas py-1.5 text-[12.5px] font-medium text-subink transition hover:bg-line"
+          >
+            {dict.common.cancel}
+          </button>
+          <button
+            onClick={save}
+            className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-on-accent transition hover:bg-accent-strong"
+          >
+            {t.save}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {topGoals.length === 0 && (
-          <p className="text-[13px] text-faint">{dict.widgets.topGoal.empty}</p>
-        )}
+        {topGoals.length === 0 && <p className="text-[13px] text-faint">{t.empty}</p>}
         {topGoals.map((g, index) => (
-          <div key={g.id} className="group flex items-center justify-between gap-2 py-1.5">
-            {editingId === g.id ? (
-              <input
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-                onKeyDown={onEditKeyDown}
-                onBlur={commitEdit}
-                autoFocus
-                onFocus={(e) => e.target.select()}
-                className="min-w-0 flex-1 bg-transparent text-[14px] text-ink focus:outline-none"
-              />
-            ) : (
-              <span className="flex-1 text-[14px] text-ink">{g.title}</span>
-            )}
-            <div className="flex items-center gap-2 opacity-0 transition group-hover:opacity-100">
+          <div key={g.id} className="group relative border-b border-line py-2.5 first:pt-0.5 last:border-b-0">
+            <button
+              onClick={() => openForm(g)}
+              className="grid w-full grid-cols-[4rem_1fr] items-baseline gap-x-2 gap-y-1 text-left"
+            >
+              {[
+                { label: t.beliefLabel, text: g.belief, goal: false },
+                { label: t.thoughtLabel, text: g.thought, goal: false },
+                { label: t.goalLabel, text: g.title, goal: true },
+              ].map((row) => (
+                <Fragment key={row.label}>
+                  <span className={`text-[11px] ${row.goal ? 'font-semibold text-accent' : 'text-faint'}`}>
+                    {row.label}
+                  </span>
+                  {/* 빈칸도 항목은 보여준다. */}
+                  <span
+                    className={`whitespace-pre-line break-words ${
+                      !row.text
+                        ? 'text-[12px] text-faint'
+                        : row.goal
+                          ? 'text-[14px] font-semibold text-ink'
+                          : 'text-[12px] text-subink'
+                    }`}
+                  >
+                    {row.text || '—'}
+                  </span>
+                </Fragment>
+              ))}
+            </button>
+            {/* 마우스가 있으면 올렸을 때 오른쪽 위에, 터치 화면에서는 항목 아래에 늘 보인다. */}
+            <div className="absolute right-0 top-1 flex items-center gap-2 rounded-full bg-surface pl-2 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:justify-end [@media(hover:none)]:gap-4 [@media(hover:none)]:opacity-100">
               <button
                 onClick={() => moveTopGoal(g.id, 'up')}
                 disabled={index === 0}
@@ -70,7 +140,7 @@ export function TopGoalWidget() {
                 <ChevronDown size={14} />
               </button>
               <button
-                onClick={() => startEdit(g.id, g.title)}
+                onClick={() => openForm(g)}
                 aria-label={dict.common.edit}
                 className="text-faint hover:text-accent"
               >
@@ -87,7 +157,13 @@ export function TopGoalWidget() {
           </div>
         ))}
       </div>
-      <AddRow placeholder={dict.widgets.topGoal.addPlaceholder} onSubmit={addTopGoal} />
+      <button
+        onClick={() => openForm()}
+        className="mt-2 flex shrink-0 items-center justify-center gap-1 border-t border-line pt-2 text-[12.5px] font-medium text-accent transition hover:text-accent-strong"
+      >
+        <Plus size={14} />
+        {t.addGoal}
+      </button>
     </div>
   );
 }
