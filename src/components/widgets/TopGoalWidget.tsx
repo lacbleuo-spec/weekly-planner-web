@@ -29,9 +29,10 @@ export function TopGoalWidget() {
     setShowForm(true);
   };
 
-  // 필수 칸은 없다. 전부 비워 둔 채로 저장해도 항목은 남는다.
+  // 필수로 정해진 칸은 없지만, 세 칸 중 하나는 적어야 저장된다.
   const save = () => {
     const fields = { title: title.trim(), belief: belief.trim(), thought: thought.trim() };
+    if (!fields.title && !fields.belief && !fields.thought) return;
     if (editingId) updateTopGoal(editingId, fields);
     else addTopGoal(fields);
     setShowForm(false);
@@ -93,10 +94,7 @@ export function TopGoalWidget() {
         {topGoals.length === 0 && <p className="text-[13px] text-faint">{t.empty}</p>}
         {topGoals.map((g, index) => (
           <div key={g.id} className="group relative border-b border-line py-2.5 first:pt-0.5 last:border-b-0">
-            <button
-              onClick={() => openForm(g)}
-              className="grid w-full grid-cols-[4rem_1fr] items-baseline gap-x-2 gap-y-1 text-left"
-            >
+            <div className="grid grid-cols-[4rem_1fr] items-baseline gap-x-2 gap-y-1">
               {[
                 { label: t.beliefLabel, text: g.belief, goal: false },
                 { label: t.thoughtLabel, text: g.thought, goal: false },
@@ -106,21 +104,17 @@ export function TopGoalWidget() {
                   <span className={`text-[11px] ${row.goal ? 'font-semibold text-accent' : 'text-faint'}`}>
                     {row.label}
                   </span>
-                  {/* 빈칸도 항목은 보여준다. */}
+                  {/* 적지 않은 칸은 항목 이름만 두고 비워 둔다. */}
                   <span
                     className={`whitespace-pre-line break-words ${
-                      !row.text
-                        ? 'text-[12px] text-faint'
-                        : row.goal
-                          ? 'text-[14px] font-semibold text-ink'
-                          : 'text-[12px] text-subink'
+                      row.goal ? 'text-[14px] font-semibold text-ink' : 'text-[12px] text-subink'
                     }`}
                   >
-                    {row.text || '—'}
+                    {row.text}
                   </span>
                 </Fragment>
               ))}
-            </button>
+            </div>
             {/* 마우스가 있으면 올렸을 때 오른쪽 위에, 터치 화면에서는 항목 아래에 늘 보인다. */}
             <div className="absolute right-0 top-1 flex items-center gap-2 rounded-full bg-surface pl-2 opacity-0 transition focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:justify-end [@media(hover:none)]:gap-4 [@media(hover:none)]:opacity-100">
               <button
