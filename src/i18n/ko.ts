@@ -87,9 +87,8 @@ const ko = {
       addChild: '하위 추가',
     },
     dailyGoal: {
-      title: '오늘 할 일',
-      empty: '오늘 할 일을 추가해보세요.',
-      addPlaceholder: '오늘 할 일 추가',
+      title: '한 주간 할 일',
+      addPlaceholder: '할 일 추가',
     },
     timetable: {
       title: '루틴',
@@ -182,6 +181,8 @@ const ko = {
     pm: '오후',
     prevDay: '이전 날',
     nextDay: '다음 날',
+    prevWeek: '이전 주',
+    nextWeek: '다음 주',
     prevMonth: '이전 달',
     nextMonth: '다음 달',
     hourField: '시',
@@ -207,7 +208,7 @@ const ko = {
       example: '꽃집 창업 → 꽃 유통 구조 조사, 퇴근길 유동 인구 조사, 한 송이 판매 방식 구상, 매장 디자인 구상',
     },
     dailyGoal: {
-      title: '오늘 할 수 있는 만큼 계획해 보세요.',
+      title: '한 주간 할 수 있는 만큼 계획해 보세요.',
       body: '작은 만족은 생각보다 중요해요.',
       example: '꽃 도매시장 조사하기, 주변 꽃집 3곳 방문하기, 한 송이 포장 방식 스케치하기',
     },

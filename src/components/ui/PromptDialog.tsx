@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import { useDict } from '../../i18n';
+import { isEnterKey } from '../../lib/keyboard';
 
 interface PromptDialogProps {
   open: boolean;
@@ -48,7 +49,7 @@ export function PromptDialog({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') onConfirm();
+            if (isEnterKey(e)) onConfirm();
           }}
           className="mt-4 w-full rounded-control border border-line bg-canvas px-2.5 py-1.5 text-[15px] text-ink focus:border-accent focus:outline-none"
         />

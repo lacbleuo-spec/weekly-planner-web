@@ -5,6 +5,7 @@ import { useDict } from '../../i18n';
 import { usePlanningStore } from '../../store/usePlanningStore';
 import { AddRow } from '../ui/AddRow';
 import type { RoadmapNode } from '../../types/planning';
+import { isEnterKey } from '../../lib/keyboard';
 
 interface RoadmapWidgetProps {
   widgetId: string;
@@ -52,7 +53,7 @@ export function RoadmapWidget({ widgetId, topGoalId }: RoadmapWidgetProps) {
   };
 
   const onEditKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') commitEdit();
+    if (isEnterKey(e)) commitEdit();
     if (e.key === 'Escape') setEditingId(null);
   };
 

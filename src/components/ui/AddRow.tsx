@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 import { useState, type KeyboardEvent } from 'react';
+import { isEnterKey } from '../../lib/keyboard';
 
 interface AddRowProps {
   placeholder: string;
@@ -17,7 +18,7 @@ export function AddRow({ placeholder, onSubmit }: AddRowProps) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') submit();
+    if (isEnterKey(e)) submit();
   };
 
   return (

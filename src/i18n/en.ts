@@ -79,9 +79,8 @@ const en: Dictionary = {
       addChild: 'Add sub-item',
     },
     dailyGoal: {
-      title: "Today's tasks",
-      empty: 'Add something to do today.',
-      addPlaceholder: "Add today's task",
+      title: 'Weekly tasks',
+      addPlaceholder: 'Add a task',
     },
     timetable: {
       title: 'Routine',
@@ -175,6 +174,8 @@ const en: Dictionary = {
     pm: 'PM',
     prevDay: 'Previous day',
     nextDay: 'Next day',
+    prevWeek: 'Previous week',
+    nextWeek: 'Next week',
     prevMonth: 'Previous month',
     nextMonth: 'Next month',
     hourField: 'Hour',
@@ -200,7 +201,7 @@ const en: Dictionary = {
       example: 'Open a flower shop → Research how flowers are distributed, research foot traffic on the way home from work, plan how to sell single flowers, plan the store design',
     },
     dailyGoal: {
-      title: 'Plan only what you can do today.',
+      title: 'Plan only what you can do this week.',
       body: 'Small wins matter more than you think.',
       example: 'Research the flower wholesale market, visit 3 nearby flower shops, sketch a way to wrap a single flower',
     },

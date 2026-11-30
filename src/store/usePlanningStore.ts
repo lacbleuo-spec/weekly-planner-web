@@ -21,7 +21,7 @@ export const DEFAULT_SIZE: Record<WidgetType, { width: number; height: number }>
   lifeLine: { width: 340, height: 320 },
   topGoal: { width: 340, height: 430 },
   roadmap: { width: 340, height: 360 },
-  dailyGoal: { width: 340, height: 340 },
+  dailyGoal: { width: 340, height: 540 },
   timetable: { width: 340, height: 540 },
   weeklyTimeline: { width: 340, height: 540 },
 };

@@ -4,6 +4,7 @@ import { useState, type KeyboardEvent } from 'react';
 import { useDict } from '../../i18n';
 import { usePlanningStore } from '../../store/usePlanningStore';
 import { AddRow } from '../ui/AddRow';
+import { isEnterKey } from '../../lib/keyboard';
 
 export function LifeLineWidget() {
   const dict = useDict();
@@ -27,7 +28,7 @@ export function LifeLineWidget() {
   };
 
   const onEditKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') commitEdit();
+    if (isEnterKey(e)) commitEdit();
     if (e.key === 'Escape') setEditingId(null);
   };
 
