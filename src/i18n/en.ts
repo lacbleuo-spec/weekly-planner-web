@@ -190,19 +190,19 @@ const en: Dictionary = {
       example: 'Live healthy in body and mind.',
     },
     topGoal: {
-      title: 'First, find your special reason to do this anyway.',
-      body: 'In the age of AI, people will start by losing their sense of competence, and a lost sense of contribution will spread.\nThat is why a goal needs a special reason to do it anyway.\nThat reason comes from what is uniquely yours, and uniqueness starts with understanding common beliefs and thinking for yourself.',
-      example: 'Common belief → In the age of AI translation, studying French is a waste of time.\nMy thinking → Words passed through an interpreter and words you say yourself carry a different weight.\nGoal → DELF B1',
+      title: 'Set your goals around your desire to create.',
+      body: 'In the age of AI, you may feel powerless when you set productive goals. No matter how hard you try, it can feel like AI could do it better than you.\nBut AI being more capable than you is a separate matter from your desire to create: knowing what kind of life and world you want, and wanting to make it real yourself.\nWhy not set your goals around your desire to create?\nUnderstand the common beliefs the world takes for granted, and through your own thinking about them, discover the reality you want.\nYou don\'t have to reject common beliefs or come up with original ideas. The heart of creation is not originality but bringing your own will into reality.',
+      example: 'Common belief → Flowers are expensive and bought for special occasions.\nMy thinking → If flowers were cheap and easy to buy, couldn\'t ordinary days feel special too?\nGoal → Open a flower shop where you can easily pick up a single flower on your way home from work',
     },
     roadmap: {
       title: 'Freely write down ways that could help you reach your goal.',
       body: '',
-      example: 'DELF B1 → Use the Grammar 130, Word 10000, and Sentence 10000 apps',
+      example: 'Open a flower shop → Research how flowers are distributed, research foot traffic on the way home from work, plan how to sell single flowers, plan the store design',
     },
     dailyGoal: {
       title: 'Plan only what you can do today.',
       body: 'Small wins matter more than you think.',
-      example: 'Grammar 130, Word 10000, and Sentence 10000 apps',
+      example: 'Research the flower wholesale market, visit 3 nearby flower shops, sketch a way to wrap a single flower',
     },
     timetable: {
       title: 'Write the routines that repeat every day, like sleep, commuting, meals, and chores.',
