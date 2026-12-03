@@ -15,11 +15,11 @@ import type {
   WidgetType,
 } from '../types/planning';
 
-type TopGoalFields = Pick<TopGoal, 'title' | 'belief' | 'thought'>;
+type TopGoalFields = Pick<TopGoal, 'title' | 'belief' | 'thought' | 'wish'>;
 
 export const DEFAULT_SIZE: Record<WidgetType, { width: number; height: number }> = {
   lifeLine: { width: 340, height: 320 },
-  topGoal: { width: 340, height: 430 },
+  topGoal: { width: 340, height: 500 },
   roadmap: { width: 340, height: 360 },
   dailyGoal: { width: 340, height: 540 },
   timetable: { width: 340, height: 540 },

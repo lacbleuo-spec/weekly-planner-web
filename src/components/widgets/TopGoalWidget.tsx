@@ -19,20 +19,22 @@ export function TopGoalWidget() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [belief, setBelief] = useState('');
   const [thought, setThought] = useState('');
+  const [wish, setWish] = useState('');
   const [title, setTitle] = useState('');
 
   const openForm = (goal?: TopGoal) => {
     setEditingId(goal?.id ?? null);
     setBelief(goal?.belief ?? '');
     setThought(goal?.thought ?? '');
+    setWish(goal?.wish ?? '');
     setTitle(goal?.title ?? '');
     setShowForm(true);
   };
 
-  // 필수로 정해진 칸은 없지만, 세 칸 중 하나는 적어야 저장된다.
+  // 필수로 정해진 칸은 없지만, 네 칸 중 하나는 적어야 저장된다.
   const save = () => {
-    const fields = { title: title.trim(), belief: belief.trim(), thought: thought.trim() };
-    if (!fields.title && !fields.belief && !fields.thought) return;
+    const fields = { title: title.trim(), belief: belief.trim(), thought: thought.trim(), wish: wish.trim() };
+    if (Object.values(fields).every((value) => !value)) return;
     if (editingId) updateTopGoal(editingId, fields);
     else addTopGoal(fields);
     setShowForm(false);
@@ -42,6 +44,7 @@ export function TopGoalWidget() {
     const inputs = [
       { label: t.beliefLabel, placeholder: t.beliefPlaceholder, value: belief, onChange: setBelief },
       { label: t.thoughtLabel, placeholder: t.thoughtPlaceholder, value: thought, onChange: setThought },
+      { label: t.wishLabel, placeholder: t.wishPlaceholder, value: wish, onChange: setWish },
       { label: t.goalLabel, placeholder: t.goalPlaceholder, value: title, onChange: setTitle },
     ];
     const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -54,7 +57,7 @@ export function TopGoalWidget() {
           {inputs.map((input, i) => (
             <label key={input.label} className="block">
               <span
-                className={`mb-1 block text-[11px] ${i === 2 ? 'font-semibold text-accent' : 'text-subink'}`}
+                className={`mb-1 block text-[11px] ${i === inputs.length - 1 ? 'font-semibold text-accent' : 'text-subink'}`}
               >
                 {input.label}
               </span>
@@ -94,10 +97,11 @@ export function TopGoalWidget() {
         {topGoals.length === 0 && <p className="text-[13px] text-faint">{t.empty}</p>}
         {topGoals.map((g, index) => (
           <div key={g.id} className="group relative border-b border-line py-2.5 first:pt-0.5 last:border-b-0">
-            <div className="grid grid-cols-[4rem_1fr] items-baseline gap-x-2 gap-y-1">
+            <div className="grid grid-cols-[6rem_1fr] items-baseline gap-x-2 gap-y-1">
               {[
                 { label: t.beliefLabel, text: g.belief, goal: false },
                 { label: t.thoughtLabel, text: g.thought, goal: false },
+                { label: t.wishLabel, text: g.wish, goal: false },
                 { label: t.goalLabel, text: g.title, goal: true },
               ].map((row) => (
                 <Fragment key={row.label}>

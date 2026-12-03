@@ -53,9 +53,9 @@ const en: Dictionary = {
   },
   widgets: {
     lifeLine: {
-      title: 'A line to live by',
+      title: 'A line to guide your attitude',
       empty: 'Nothing written yet.',
-      addPlaceholder: 'Write a line to live by',
+      addPlaceholder: 'Write a line to guide your attitude',
     },
     topGoal: {
       title: 'Goals to achieve',
@@ -64,9 +64,11 @@ const en: Dictionary = {
       save: 'Save',
       beliefLabel: 'Common belief',
       thoughtLabel: 'My thinking',
+      wishLabel: 'My wish',
       goalLabel: 'Goal',
       beliefPlaceholder: 'What people take for granted',
-      thoughtPlaceholder: 'How I see it differently',
+      thoughtPlaceholder: 'How I see it',
+      wishPlaceholder: 'The reality I wish for',
       goalPlaceholder: 'So, what I want to achieve',
       noGoal: 'No goal yet',
     },
@@ -186,14 +188,14 @@ const en: Dictionary = {
     perWidgetToggleLabel: 'Show this widget guide',
     exampleLabel: 'Example',
     lifeLine: {
-      title: 'Write a line that guides your life.',
-      body: 'Having more than one is fine.',
-      example: 'Live healthy in body and mind.',
+      title: 'Write a sentence that guides your attitude.',
+      body: 'Think about the attitude you want to live with.\n\nA sentence of your own is good, and so is a well-known one whose meaning you share. Having more than one is fine.',
+      example: 'There are those who seem sorrowful yet always rejoice, who seem poor yet make many rich, who seem to have nothing yet possess everything.',
     },
     topGoal: {
-      title: 'Set your goals around your desire to create.',
-      body: 'In the age of AI, you may feel powerless when you set productive goals. No matter how hard you try, it can feel like AI could do it better than you.\nBut AI being more capable than you is a separate matter from your desire to create: knowing what kind of life and world you want, and wanting to make it real yourself.\nWhy not set your goals around your desire to create?\nUnderstand the common beliefs the world takes for granted, and through your own thinking about them, discover the reality you want.\nYou don\'t have to reject common beliefs or come up with original ideas. The heart of creation is not originality but bringing your own will into reality.',
-      example: 'Common belief → Flowers are expensive and bought for special occasions.\nMy thinking → If flowers were cheap and easy to buy, couldn\'t ordinary days feel special too?\nGoal → Open a flower shop where you can easily pick up a single flower on your way home from work',
+      title: 'From what you can do to what you wish for',
+      body: 'In the age of AI, you may feel helpless about what your abilities and effort mean. That is because we have long tied personal ability to the meaning of life.\n\nBut the ability to bring about the reality I wish for and the heart that wishes for it are two different matters. The fact that an ability can be replaced does not make that heart disappear.\n\nHow about setting your goals by putting the wish to achieve above the ability to achieve?\n\nStill, it is worth asking whether what you have believed you want is really what you want. You may have accepted without question what society calls important, and taken it to be your own wish.\n\nThrough your own thinking about common beliefs, look at what you value and what kind of reality you wish for.\n\nYou do not have to reject existing beliefs or come up with an original idea. What matters is understanding what you wish for through your own thinking, and setting your goal on that wish.',
+      example: 'Common belief → Flowers are expensive and bought for special days.\nMy thinking → If flowers were cheap and easy to buy, couldn\'t an ordinary day become special too?\nMy wish → I wish people could enjoy flowers without a second thought, even on ordinary days.\nGoal → Open a flower shop where you can buy a single flower on your way home.',
     },
     roadmap: {
       title: 'Freely write down ways that could help you reach your goal.',
