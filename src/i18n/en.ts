@@ -11,22 +11,18 @@ const en: Dictionary = {
   },
   about: {
     open: 'About',
-    title: 'Why does Planner Toolkit have no yearly, quarterly, monthly, or weekly goals?',
+    title: 'Planner Toolkit',
     paragraphs: [
-      {
-        text: "Even a plan that looked perfect starts to wobble the moment it meets real life.\nWork gets busier than expected, your body doesn't keep up the way you thought it would, and something that seemed important at first may turn out not to fit your direction once you actually try it.",
-      },
-      { text: 'That is why plans inevitably have to change when they meet reality.' },
-      {
-        text: "When a plan is tied together too tightly, one small change feels like a big event that shakes everything. You only wanted to tweak today's plan, but now you have to fix the monthly goal, recalculate the quarterly goal, and rework the flow of the yearly goal too.",
-      },
-      {
-        text: 'Before long, fixing the plan becomes yet another task.\nThis is the point where many people burn out.',
-      },
-      { text: 'A good plan lets you start over again and again.', emphasized: true },
-      {
-        text: 'If you want to sketch the overall flow in advance, it helps far more to spread out your direction and ideas freely in a {roadmap} than to set monthly or quarterly goals.',
-      },
+      { text: 'Create your own planning space.', emphasized: true },
+      { text: 'Planner Toolkit is a planning tool for thinking through and planning the attitude you want to live with, what you want to achieve, and what you can do to get there.' },
+      { text: 'Add the widgets you need and arrange them freely to build your own planning space.' },
+      { heading: '{lifeLine}', text: 'Think about the attitude you want to live with, and write down a sentence that will guide you in that direction.' },
+      { heading: '{topGoal}', text: 'Think about what kind of life and world you wish for, and set the goals you want to achieve.' },
+      { heading: '{roadmap}', text: 'Freely organize the methods and ideas that could help you reach your goal.' },
+      { heading: '{dailyGoal}', text: 'Plan concrete actions toward your goal. As much as you can do in a week is enough.' },
+      { heading: '{timetable}', text: 'Record the daily routines that repeat, such as sleep, commuting, and meals, and find out how much time you can use in a day.' },
+      { heading: '{weeklyTimeline}', text: 'Record upcoming events such as appointments, reservations, and meetings, and see how much time you have for your plans.' },
+      { text: 'You don\'t need to use every widget. Choose the tools you need and plan in the way that suits you.' },
     ],
   },
   topbar: {
@@ -73,7 +69,7 @@ const en: Dictionary = {
       noGoal: 'No goal yet',
     },
     roadmap: {
-      title: 'Mind map',
+      title: 'Outliner',
       needTopGoal: 'Add a goal first.',
       empty: 'Add ideas that come to mind for this goal.',
       addPlaceholder: 'New item',

@@ -48,14 +48,18 @@ export function AboutDialog({ open, onClose }: AboutDialogProps) {
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
           {paragraphs.map((p, i) => (
-            <p
-              key={i}
-              className={`whitespace-pre-line text-[14px] leading-7 ${
-                i === 0 ? '' : 'mt-4'
-              } ${p.emphasized ? 'font-bold text-ink' : 'text-subink'}`}
-            >
-              {withWidgetNames(dict, p.text)}
-            </p>
+            <div key={i} className={i === 0 ? '' : 'mt-4'}>
+              {p.heading && (
+                <h3 className="text-[14px] font-bold leading-7 text-ink">{withWidgetNames(dict, p.heading)}</h3>
+              )}
+              <p
+                className={`whitespace-pre-line text-[14px] leading-7 ${
+                  p.emphasized ? 'font-bold text-ink' : 'text-subink'
+                }`}
+              >
+                {withWidgetNames(dict, p.text)}
+              </p>
+            </div>
           ))}
         </div>
       </div>
