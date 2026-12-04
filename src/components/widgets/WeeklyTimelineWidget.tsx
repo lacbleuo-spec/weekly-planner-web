@@ -1,4 +1,4 @@
-import { Bell, ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { Bell, ChevronLeft, ChevronRight, Pencil, Plus, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useDict } from '../../i18n';
@@ -11,6 +11,7 @@ import {
   formatDateLabel,
   formatDatePill,
   formatMonthLabel,
+  formatTime,
   formatTime12,
   parseDate,
   isSameDay,
@@ -19,8 +20,10 @@ import {
 } from '../../lib/date';
 import { PALETTE } from '../../lib/palette';
 import { AlarmPanel } from '../ui/AlarmPanel';
+import { InlineConfirm } from '../ui/InlineConfirm';
 import { DatePanel } from '../ui/DatePanel';
 import { TimePanel } from '../ui/TimePanel';
+import { useEventSearchStore } from '../../store/useEventSearchStore';
 import { usePlanningStore } from '../../store/usePlanningStore';
 import type { CalendarEvent } from '../../types/planning';
 
@@ -95,6 +98,15 @@ function timeLabelFor(
   return allDayText;
 }
 
+// 제목에 검색어가 들어간 일정을 날짜 순으로 돌려준다.
+// 맥/iOS에서 온 파일은 한글이 자모로 풀려(NFD) 있을 수 있어 NFC로 맞춰 비교한다.
+function searchEvents(events: CalendarEvent[], query: string): CalendarEvent[] {
+  const normalize = (s: string) => s.normalize('NFC').toLocaleLowerCase();
+  const q = normalize(query.trim());
+  if (!q) return [];
+  return events.filter((e) => normalize(e.title).includes(q)).sort((a, b) => a.startAt - b.startAt);
+}
+
 type PickerKey = 'startDate' | 'startTime' | 'endDate' | 'endTime' | 'alarm';
 
 // 아이폰 일정 편집의 날짜/시간 칩. 눌러서 아래 선택 패널을 펼치면 강조색으로 보인다.
@@ -152,12 +164,70 @@ function Switch({
   );
 }
 
-export function WeeklyTimelineWidget() {
+// 검색 화면은 열 때마다 새로 만들어지므로 검색어가 비어 있는 상태에서 시작한다.
+function EventSearch({
+  events,
+  onPick,
+  onClose,
+}: {
+  events: CalendarEvent[];
+  onPick: (e: CalendarEvent) => void;
+  onClose: () => void;
+}) {
+  const dict = useDict();
+  const t = dict.widgets.weeklyTimeline;
+  const [query, setQuery] = useState('');
+  const results = useMemo(() => searchEvents(events, query), [events, query]);
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-center gap-2">
+        <input
+          autoFocus
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === 'Escape' && onClose()}
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchPlaceholder}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          className="min-w-0 flex-1 rounded-control border border-line bg-canvas px-2.5 py-1.5 text-[13px] text-ink placeholder:text-faint focus:border-accent focus:outline-none"
+        />
+        <button onClick={onClose} className="shrink-0 text-[12.5px] font-medium text-subink transition hover:text-accent">
+          {t.cancel}
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto pt-2">
+        {results.map((e) => {
+          const day = startOfDay(new Date(e.startAt));
+          return (
+            <button key={e.id} onClick={() => onPick(e)} className="flex w-full items-center gap-2 py-1.5 text-left">
+              <span className="h-8 w-1 shrink-0 rounded-full" style={{ backgroundColor: e.color }} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] text-ink">{e.title}</span>
+                <span className="block truncate text-[11px] text-faint">
+                  {formatDatePill(day, dict.date)} · {timeLabelFor(e, day, t.allDay, dict.date)}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+        {query.trim() !== '' && results.length === 0 && (
+          <p className="text-[12.5px] text-faint">{t.noSearchResults}</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function WeeklyTimelineWidget({ widgetId }: { widgetId: string }) {
   const dict = useDict();
   const t = dict.widgets.weeklyTimeline;
 
   const events = usePlanningStore((s) => s.events);
   const addEvent = usePlanningStore((s) => s.addEvent);
+  const updateEvent = usePlanningStore((s) => s.updateEvent);
   const deleteEvent = usePlanningStore((s) => s.deleteEvent);
 
   const [viewMonth, setViewMonth] = useState<Date>(() => startOfMonth(new Date()));
@@ -166,22 +236,41 @@ export function WeeklyTimelineWidget() {
   const gridDays = useMemo(() => buildMonthGrid(viewMonth), [viewMonth]);
   const dayEvents = useMemo(() => eventsOnDay(events, selectedDate), [events, selectedDate]);
 
+  // 여러 날에 걸친 일정은 한 날짜에서 지워도 전체가 지워지므로, 먼저 알리고 묻는다. 담겨 있으면 묻는 중이다.
+  const [deleting, setDeleting] = useState<CalendarEvent | null>(null);
+
   const goToday = () => {
+    setDeleting(null);
     const today = startOfDay(new Date());
     setViewMonth(startOfMonth(today));
     setSelectedDate(today);
   };
   const shiftMonth = (delta: number) => {
+    setDeleting(null);
     const next = addMonths(viewMonth, delta);
     setViewMonth(next);
     setSelectedDate(next);
   };
   const selectDay = (d: Date) => {
+    setDeleting(null);
     setSelectedDate(d);
     if (d.getMonth() !== viewMonth.getMonth()) setViewMonth(startOfMonth(d));
   };
 
+  const searching = useEventSearchStore((s) => !!s.searching[widgetId]);
+  const setSearching = useEventSearchStore((s) => s.setSearching);
+  // 검색 결과를 누르면 달력으로 돌아가 그 일정이 시작하는 날을 보여준다.
+  const openResult = (e: CalendarEvent) => {
+    setDeleting(null);
+    const day = startOfDay(new Date(e.startAt));
+    setViewMonth(startOfMonth(day));
+    setSelectedDate(day);
+    setSearching(widgetId, false);
+  };
+
   const [showForm, setShowForm] = useState(false);
+  // 수정 중인 일정. null이면 새 일정을 추가하는 중이다.
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [allDay, setAllDay] = useState(false);
   const [startDate, setStartDate] = useState(formatDate(selectedDate));
@@ -215,6 +304,8 @@ export function WeeklyTimelineWidget() {
   }, [picker]);
 
   const openForm = () => {
+    setDeleting(null);
+    setEditingId(null);
     setTitle('');
     setAllDay(false);
     setStartDate(formatDate(selectedDate));
@@ -225,6 +316,36 @@ export function WeeklyTimelineWidget() {
     setRangeError(false);
     setPicker(null);
     setShowForm(true);
+  };
+
+  const openEditForm = (e: CalendarEvent) => {
+    setDeleting(null);
+    const start = new Date(e.startAt);
+    const end = new Date(e.endAt);
+    setEditingId(e.id);
+    setTitle(e.title);
+    setAllDay(e.allDay);
+    setStartDate(formatDate(start));
+    setEndDate(formatDate(end));
+    // 하루종일 일정은 시각이 없으므로, 하루종일을 껐을 때 쓸 기본 시각을 넣어 둔다.
+    setStartTime(e.allDay ? '09:00' : formatTime(start));
+    setEndTime(e.allDay ? '10:00' : formatTime(end));
+    setAlarmKey(ALARM_OPTIONS.find((o) => o.minutes === e.alarmMinutesBefore)?.key ?? 'none');
+    setRangeError(false);
+    setPicker(null);
+    setShowForm(true);
+  };
+
+  // 달력에 점이 찍히는 첫날과 마지막 날. 자정에 끝나는 일정은 그 전날이 마지막 날이다.
+  const firstDay = (e: CalendarEvent) => startOfDay(new Date(e.startAt));
+  const lastDay = (e: CalendarEvent) => startOfDay(new Date(e.endAt - 1));
+  const requestDelete = (e: CalendarEvent) => {
+    if (isSameDay(firstDay(e), lastDay(e))) deleteEvent(e.id);
+    else setDeleting(e);
+  };
+  const confirmDelete = () => {
+    if (deleting) deleteEvent(deleting.id);
+    setDeleting(null);
   };
 
   const save = () => {
@@ -238,16 +359,15 @@ export function WeeklyTimelineWidget() {
     }
     setRangeError(false);
     const alarmMinutesBefore = ALARM_OPTIONS.find((o) => o.key === alarmKey)?.minutes ?? null;
-    addEvent({
-      title: trimmed,
-      startAt: start.getTime(),
-      endAt: end.getTime(),
-      allDay,
-      alarmMinutesBefore,
-      color: PALETTE[0],
-    });
+    const fields = { title: trimmed, startAt: start.getTime(), endAt: end.getTime(), allDay, alarmMinutesBefore };
+    if (editingId) updateEvent(editingId, fields);
+    else addEvent({ ...fields, color: PALETTE[0] });
     setShowForm(false);
   };
+
+  if (searching) {
+    return <EventSearch events={events} onPick={openResult} onClose={() => setSearching(widgetId, false)} />;
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -436,16 +556,16 @@ export function WeeklyTimelineWidget() {
               )}
             </div>
           </div>
-          <div className="flex shrink-0 gap-1.5 pt-2">
+          <div className="flex shrink-0 gap-1.5 border-t border-line pt-2">
             <button
               onClick={() => setShowForm(false)}
-              className="flex-1 rounded-control py-1.5 text-[12.5px] font-medium text-subink transition hover:bg-canvas"
+              className="flex-1 py-1 text-[12.5px] font-medium text-subink transition hover:text-ink"
             >
               {t.cancel}
             </button>
             <button
               onClick={save}
-              className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-on-accent transition hover:bg-accent-strong"
+              className="flex-1 py-1 text-[12.5px] font-semibold text-accent transition hover:text-accent-strong"
             >
               {t.save}
             </button>
@@ -471,7 +591,15 @@ export function WeeklyTimelineWidget() {
                     </p>
                   </div>
                   <button
-                    onClick={() => deleteEvent(e.id)}
+                    onClick={() => openEditForm(e)}
+                    aria-label={dict.common.edit}
+                    className="shrink-0 text-faint opacity-0 transition hover:text-accent group-hover:opacity-100"
+                  >
+                    <Pencil size={13} />
+                  </button>
+                  <button
+                    onClick={() => requestDelete(e)}
+                    aria-label={dict.common.delete}
                     className="shrink-0 text-faint opacity-0 transition hover:text-danger group-hover:opacity-100"
                   >
                     <X size={13} />
@@ -480,13 +608,25 @@ export function WeeklyTimelineWidget() {
               ))
             )}
           </div>
-          <button
-            onClick={openForm}
-            className="mt-2 flex shrink-0 items-center justify-center gap-1 border-t border-line pt-2 text-[12.5px] font-medium text-accent transition hover:text-accent-strong"
-          >
-            <Plus size={13} />
-            {t.addEvent}
-          </button>
+          {deleting ? (
+            <InlineConfirm
+              title={deleting.title}
+              message={t.deleteMessage
+                .replace('{start}', formatDateLabel(firstDay(deleting), dict.date))
+                .replace('{end}', formatDateLabel(lastDay(deleting), dict.date))}
+              confirmLabel={dict.common.delete}
+              onConfirm={confirmDelete}
+              onCancel={() => setDeleting(null)}
+            />
+          ) : (
+            <button
+              onClick={openForm}
+              className="mt-2 flex shrink-0 items-center justify-center gap-1 border-t border-line pt-2 text-[12.5px] font-medium text-accent transition hover:text-accent-strong"
+            >
+              <Plus size={13} />
+              {t.addEvent}
+            </button>
+          )}
         </>
       )}
     </div>

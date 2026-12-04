@@ -19,7 +19,7 @@ export function WidgetContent({ widget }: { widget: CanvasWidget }) {
     case 'timetable':
       return <TimetableWidget />;
     case 'weeklyTimeline':
-      return <WeeklyTimelineWidget />;
+      return <WeeklyTimelineWidget widgetId={widget.id} />;
     default:
       return null;
   }

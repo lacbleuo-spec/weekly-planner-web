@@ -1,4 +1,4 @@
-import { Eye, EyeOff, X, type LucideIcon } from 'lucide-react';
+import { Eye, EyeOff, Search, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 interface WidgetFrameProps {
@@ -15,9 +15,13 @@ interface WidgetFrameProps {
   onDragEnd: (x: number, y: number) => void;
   onDelete: () => void;
   children: ReactNode;
-  // 이 위젯의 가이드 말풍선 노출 여부(기본 켜짐). 위젯 헤더의 눈 아이콘으로 각자 켜고 끈다.
+  // 이 위젯의 가이드 말풍선 노출 여부(기본 꺼짐). 위젯 헤더의 눈 아이콘으로 각자 켜고 끈다.
   guideOn?: boolean;
   onToggleGuide?: () => void;
+  // 일정 위젯만 눈 아이콘 왼쪽에 돋보기를 둔다.
+  searchOn?: boolean;
+  onToggleSearch?: () => void;
+  searchLabel?: string;
   guideToggleLabel?: string;
   guideTitle?: string;
   guideBody?: string;
@@ -39,8 +43,11 @@ export function WidgetFrame({
   onDragEnd,
   onDelete,
   children,
-  guideOn = true,
+  guideOn = false,
   onToggleGuide,
+  searchOn,
+  onToggleSearch,
+  searchLabel,
   guideToggleLabel,
   guideTitle,
   guideBody,
@@ -111,6 +118,17 @@ export function WidgetFrame({
             <span className="truncate text-[13px] font-semibold text-ink">{title}</span>
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
+            {onToggleSearch && (
+              <button
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={onToggleSearch}
+                aria-label={searchLabel}
+                aria-pressed={searchOn}
+                className={`transition ${searchOn ? 'text-accent' : 'text-faint hover:text-accent'}`}
+              >
+                <Search size={15} />
+              </button>
+            )}
             <button
               onPointerDown={(e) => e.stopPropagation()}
               onClick={onToggleGuide}

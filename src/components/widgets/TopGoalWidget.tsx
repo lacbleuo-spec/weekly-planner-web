@@ -73,16 +73,16 @@ export function TopGoalWidget() {
             </label>
           ))}
         </div>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex shrink-0 gap-1.5 border-t border-line pt-2">
           <button
             onClick={() => setShowForm(false)}
-            className="flex-1 rounded-control bg-canvas py-1.5 text-[12.5px] font-medium text-subink transition hover:bg-line"
+            className="flex-1 py-1 text-[12.5px] font-medium text-subink transition hover:text-ink"
           >
             {dict.common.cancel}
           </button>
           <button
             onClick={save}
-            className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-on-accent transition hover:bg-accent-strong"
+            className="flex-1 py-1 text-[12.5px] font-semibold text-accent transition hover:text-accent-strong"
           >
             {t.save}
           </button>

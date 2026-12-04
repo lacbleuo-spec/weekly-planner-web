@@ -82,7 +82,7 @@ export interface CanvasWidget {
   height: number;
   zIndex: number;
   config?: Record<string, string>;
-  // 위젯 헤더의 눈 아이콘으로 가이드 말풍선을 따로 껐다 켤 수 있게 한다. 기본값(undefined)은 켜짐이다.
+  // 위젯 헤더의 눈 아이콘으로 가이드 말풍선을 따로 껐다 켤 수 있게 한다. 기본값(undefined)은 꺼짐이다.
   guideVisible?: boolean;
   updatedAt?: number;
 }

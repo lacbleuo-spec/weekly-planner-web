@@ -1,10 +1,11 @@
-import { Plus, X } from 'lucide-react';
+import { Pencil, Plus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 import { useDict } from '../../i18n';
 import { hasRoutineOverlap, ROUTINE_COLOR_BRAND, routineColorMap } from '../../lib/routine';
 import { usePlanningStore } from '../../store/usePlanningStore';
 import type { RoutineBlock } from '../../types/planning';
+import { InlineConfirm } from '../ui/InlineConfirm';
 import { hourToTimeString, TimeRangeDial } from '../ui/TimeRangeDial';
 
 // 요일별 보기 화면의 정적인(드래그 불가) 원형 개요 — TimeRangeDial과 같은 크기로 맞춘다.
@@ -81,7 +82,45 @@ export function TimetableWidget() {
   // 색은 저장하지 않고 그릴 때 계산한다: 요일마다 0시부터 시계 방향으로 진한 파랑 → 연한 파랑.
   const colorOf = useMemo(() => routineColorMap(routineBlocks), [routineBlocks]);
 
+  // 삭제를 누른 루틴. 여러 요일에 등록된 루틴이면 어디까지 지울지 묻는 동안 담아 둔다.
+  const [deleting, setDeleting] = useState<RoutineBlock | null>(null);
+
+  // "같은 루틴" = 이름과 시간이 같고 요일만 다른 것들. 수정과 삭제가 같은 기준을 쓴다.
+  const sameRoutine = (b: RoutineBlock) =>
+    routineBlocks.filter((x) => x.title === b.title && x.startHour === b.startHour && x.endHour === b.endHour);
+
+  // 한 요일에만 있는 루틴은 고를 것이 없으므로 바로 지운다.
+  const requestDelete = (b: RoutineBlock) => {
+    if (sameRoutine(b).length > 1) setDeleting(b);
+    else deleteRoutineBlock(b.id);
+  };
+
+  const deletingDays = deleting
+    ? sameRoutine(deleting)
+        .map((x) => x.dayOfWeek)
+        .sort((a, b) => a - b)
+        .map((i) => days[i])
+        .join(', ')
+    : '';
+
+  const deleteThisDay = () => {
+    if (deleting) deleteRoutineBlock(deleting.id);
+    setDeleting(null);
+  };
+
+  const deleteAllDays = () => {
+    if (deleting) sameRoutine(deleting).forEach((x) => deleteRoutineBlock(x.id));
+    setDeleting(null);
+  };
+
+  // 묻는 중에 다른 요일을 보거나 추가/수정 화면을 열면 질문은 닫는다.
+  const showDay = (i: number) => {
+    setDeleting(null);
+    setViewDay(i);
+  };
+
   const openForm = () => {
+    setDeleting(null);
     setEditingIds([]);
     setTitle('');
     setSelectedDays(new Set([viewDay]));
@@ -93,9 +132,8 @@ export function TimetableWidget() {
 
   const openEdit = (b: RoutineBlock) => {
     // 여러 요일에 한꺼번에 넣은 루틴은 고칠 때도 그 요일들이 그대로 선택된 채로 열린다.
-    const same = routineBlocks.filter(
-      (x) => x.title === b.title && x.startHour === b.startHour && x.endHour === b.endHour
-    );
+    const same = sameRoutine(b);
+    setDeleting(null);
     setEditingIds(same.map((x) => x.id));
     setTitle(b.title);
     setSelectedDays(new Set(same.map((x) => x.dayOfWeek)));
@@ -211,13 +249,13 @@ export function TimetableWidget() {
         <div className="flex shrink-0 gap-1.5 border-t border-line pt-2">
           <button
             onClick={() => setShowForm(false)}
-            className="flex-1 rounded-control py-1.5 text-[12.5px] font-medium text-subink transition hover:bg-canvas"
+            className="flex-1 py-1 text-[12.5px] font-medium text-subink transition hover:text-ink"
           >
             {t.cancel}
           </button>
           <button
             onClick={save}
-            className="flex-1 rounded-control bg-accent py-1.5 text-[12.5px] font-semibold text-on-accent transition hover:bg-accent-strong"
+            className="flex-1 py-1 text-[12.5px] font-semibold text-accent transition hover:text-accent-strong"
           >
             {t.save}
           </button>
@@ -234,7 +272,7 @@ export function TimetableWidget() {
         {days.map((d, i) => (
           <button
             key={i}
-            onClick={() => setViewDay(i)}
+            onClick={() => showDay(i)}
             className={`mx-0.5 h-7 flex-1 rounded-control text-[11px] font-medium transition ${
               viewDay === i ? 'bg-accent text-on-accent' : 'bg-canvas text-subink hover:bg-line'
             }`}
@@ -283,7 +321,15 @@ export function TimetableWidget() {
                 {hourToTimeString(b.startHour)}-{hourToTimeString(b.endHour)}
               </button>
               <button
-                onClick={() => deleteRoutineBlock(b.id)}
+                onClick={() => openEdit(b)}
+                aria-label={dict.common.edit}
+                className="shrink-0 text-faint opacity-0 transition hover:text-accent group-hover:opacity-100"
+              >
+                <Pencil size={12} />
+              </button>
+              <button
+                onClick={() => requestDelete(b)}
+                aria-label={dict.common.delete}
                 className="shrink-0 text-faint opacity-0 transition hover:text-danger group-hover:opacity-100"
               >
                 <X size={12} />
@@ -293,13 +339,25 @@ export function TimetableWidget() {
         )}
       </div>
 
-      <button
-        onClick={openForm}
-        className="mt-2 flex shrink-0 items-center justify-center gap-1 border-t border-line pt-2 text-[12.5px] font-medium text-accent transition hover:text-accent-strong"
-      >
-        <Plus size={13} />
-        {t.addRoutine}
-      </button>
+      {deleting ? (
+        <InlineConfirm
+          title={deleting.title}
+          message={t.deleteMessage.replace('{days}', deletingDays)}
+          secondaryLabel={t.deleteThisDay}
+          onSecondary={deleteThisDay}
+          confirmLabel={t.deleteAll}
+          onConfirm={deleteAllDays}
+          onCancel={() => setDeleting(null)}
+        />
+      ) : (
+        <button
+          onClick={openForm}
+          className="mt-2 flex shrink-0 items-center justify-center gap-1 border-t border-line pt-2 text-[12.5px] font-medium text-accent transition hover:text-accent-strong"
+        >
+          <Plus size={13} />
+          {t.addRoutine}
+        </button>
+      )}
     </div>
   );
 }

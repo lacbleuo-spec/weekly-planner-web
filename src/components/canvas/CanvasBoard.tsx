@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useDict, withWidgetNames } from '../../i18n';
 import { DEFAULT_SIZE, usePlanningStore } from '../../store/usePlanningStore';
 import type { CanvasWidget } from '../../types/planning';
+import { useEventSearchStore } from '../../store/useEventSearchStore';
 import { useCanvasFocusStore } from '../../store/useCanvasFocusStore';
 import { WIDGET_ICONS } from '../widgets/meta';
 import { WidgetContent } from './WidgetContent';
@@ -40,6 +41,8 @@ export function CanvasBoard() {
   const removeWidget = usePlanningStore((s) => s.removeWidget);
   const bringToFront = usePlanningStore((s) => s.bringToFront);
   const toggleWidgetGuideVisible = usePlanningStore((s) => s.toggleWidgetGuideVisible);
+  const searching = useEventSearchStore((s) => s.searching);
+  const setSearching = useEventSearchStore((s) => s.setSearching);
   const requestedWidgetId = useCanvasFocusStore((s) => s.requestedWidgetId);
   const clearFocus = useCanvasFocusStore((s) => s.clearFocus);
 
@@ -230,7 +233,12 @@ export function CanvasBoard() {
               onDragStart={() => bringToFront(widget.id)}
               onDragEnd={(x, y) => moveWidget(widget.id, x, y)}
               onDelete={() => removeWidget(widget.id)}
-              guideOn={widget.guideVisible ?? true}
+              {...(widget.type === 'weeklyTimeline' && {
+                searchOn: !!searching[widget.id],
+                onToggleSearch: () => setSearching(widget.id, !searching[widget.id]),
+                searchLabel: dict.widgets.weeklyTimeline.searchEvents,
+              })}
+              guideOn={widget.guideVisible ?? false}
               onToggleGuide={() => toggleWidgetGuideVisible(widget.id)}
               guideToggleLabel={dict.widgetGuide.perWidgetToggleLabel}
               guideTitle={withWidgetNames(dict, dict.widgetGuide[widget.type].title)}

@@ -328,7 +328,7 @@ export const usePlanningStore = create<PlanningState>()((rawSet, get) => {
       })),
     toggleWidgetGuideVisible: (id) =>
       set((s) => ({
-        widgets: s.widgets.map((w) => (w.id === id ? { ...w, guideVisible: !(w.guideVisible ?? true) } : w)),
+        widgets: s.widgets.map((w) => (w.id === id ? { ...w, guideVisible: !(w.guideVisible ?? false) } : w)),
       })),
 
     getSnapshot: () => {
