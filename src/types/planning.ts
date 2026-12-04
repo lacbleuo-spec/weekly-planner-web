@@ -24,7 +24,7 @@ export interface TopGoal {
   // 목표에 이르게 된 이유. 필수는 아니고, 예전 파일에는 없다.
   belief?: string; // 사회적 통념
   thought?: string; // 나의 사유
-  wish?: string; // 이루고자 하는 마음
+  wish?: string; // 바라는 마음
   createdAt: number;
   updatedAt?: number; // 파일 병합용: 마지막으로 바꾼 시각
 }
